@@ -2,7 +2,7 @@ package io.github.t45k.slidekt.engine
 
 import io.github.t45k.slidekt.api.PresentationOption
 import io.github.t45k.slidekt.api.PresentationSpec
-import org.apache.pdfbox.pdmodel.PDDocument
+import org.apache.pdfbox.Loader
 import org.apache.pdfbox.rendering.PDFRenderer
 import java.time.LocalDate
 import kotlin.io.path.createTempFile
@@ -36,7 +36,7 @@ class PdfExportTest {
             presentation.exportToPdf(output)
 
             assertTrue(output.fileSize() > 0, "The generated PDF should not be empty")
-            PDDocument.load(output.toFile()).use { document ->
+            Loader.loadPDF(output.toFile()).use { document ->
                 // 1 cover + 2 slides
                 assertEquals(3, document.numberOfPages)
                 val mediaBox = document.getPage(0).mediaBox
@@ -63,7 +63,7 @@ class PdfExportTest {
         try {
             presentation.exportToPdf(output)
 
-            PDDocument.load(output.toFile()).use { document ->
+            Loader.loadPDF(output.toFile()).use { document ->
                 val rendered = PDFRenderer(document).renderImage(0)
                 val distinctColors = buildSet {
                     for (x in 0 until rendered.width step 4) {
@@ -92,7 +92,7 @@ class PdfExportTest {
         try {
             presentation.exportToPdf(output)
 
-            PDDocument.load(output.toFile()).use { document ->
+            Loader.loadPDF(output.toFile()).use { document ->
                 assertEquals(1, document.numberOfPages)
             }
         } finally {
