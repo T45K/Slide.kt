@@ -19,49 +19,53 @@ data class SlideTransition(
     val popExit: ExitTransition,
 )
 
-fun slideTransition(animation: Animation): SlideTransition = when (animation) {
-    Animation.FROM_RIGHT_TO_LEFT -> SlideTransition(
-        slideInHorizontally(
-            initialOffsetX = { fullWidth -> fullWidth },
-            animationSpec = tween()
-        ),
-        slideOutHorizontally(
-            targetOffsetX = { fullWidth -> -fullWidth },
-            animationSpec = tween()
-        ),
-        slideInHorizontally(
-            initialOffsetX = { fullWidth -> -fullWidth },
-            animationSpec = tween()
-        ),
-        slideOutHorizontally(
-            targetOffsetX = { fullWidth -> fullWidth },
-            animationSpec = tween()
-        ),
-    )
+fun slideTransition(animation: Animation): SlideTransition =
+    when (animation) {
+        Animation.FROM_RIGHT_TO_LEFT ->
+            SlideTransition(
+                slideInHorizontally(
+                    initialOffsetX = { fullWidth -> fullWidth },
+                    animationSpec = tween(),
+                ),
+                slideOutHorizontally(
+                    targetOffsetX = { fullWidth -> -fullWidth },
+                    animationSpec = tween(),
+                ),
+                slideInHorizontally(
+                    initialOffsetX = { fullWidth -> -fullWidth },
+                    animationSpec = tween(),
+                ),
+                slideOutHorizontally(
+                    targetOffsetX = { fullWidth -> fullWidth },
+                    animationSpec = tween(),
+                ),
+            )
 
-    Animation.FROM_ABOVE_TO_BOTTOM -> SlideTransition(
-        slideInVertically(
-            initialOffsetY = { fullHeight -> fullHeight },
-            animationSpec = tween()
-        ),
-        slideOutVertically(
-            targetOffsetY = { fullHeight -> -fullHeight },
-            animationSpec = tween()
-        ),
-        slideInVertically(
-            initialOffsetY = { fullHeight -> -fullHeight },
-            animationSpec = tween()
-        ),
-        slideOutVertically(
-            targetOffsetY = { fullHeight -> fullHeight },
-            animationSpec = tween()
-        ),
-    )
+        Animation.FROM_ABOVE_TO_BOTTOM ->
+            SlideTransition(
+                slideInVertically(
+                    initialOffsetY = { fullHeight -> fullHeight },
+                    animationSpec = tween(),
+                ),
+                slideOutVertically(
+                    targetOffsetY = { fullHeight -> -fullHeight },
+                    animationSpec = tween(),
+                ),
+                slideInVertically(
+                    initialOffsetY = { fullHeight -> -fullHeight },
+                    animationSpec = tween(),
+                ),
+                slideOutVertically(
+                    targetOffsetY = { fullHeight -> fullHeight },
+                    animationSpec = tween(),
+                ),
+            )
 
-    Animation.NO_ANIMATION -> SlideTransition(
-        slideIn(initialOffset = { IntOffset(0, 0) }),
-        slideOut(targetOffset = { IntOffset(0, 0) }),
-        slideIn(initialOffset = { IntOffset(0, 0) }),
-        slideOut(targetOffset = { IntOffset(0, 0) }),
-    )
-}
+        Animation.NO_ANIMATION ->
+            SlideTransition(
+                slideIn(initialOffset = { IntOffset(0, 0) }),
+                slideOut(targetOffset = { IntOffset(0, 0) }),
+                slideIn(initialOffset = { IntOffset(0, 0) }),
+                slideOut(targetOffset = { IntOffset(0, 0) }),
+            )
+    }

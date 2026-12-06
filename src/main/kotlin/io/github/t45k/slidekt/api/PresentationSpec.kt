@@ -3,15 +3,15 @@ package io.github.t45k.slidekt.api
 import java.nio.file.Path
 import java.time.LocalDate
 
-@DslMarker
-annotation class SlideDsl
+@DslMarker annotation class SlideDsl
 
 data class PresentationSpec(
     val option: PresentationOption,
     val cover: CoverSpec?,
     val slides: List<SlideSpec>,
 ) {
-    val hasCaption: Boolean get() = slides.any { it.caption != null }
+    val hasCaption: Boolean
+        get() = slides.any { it.caption != null }
 
     @SlideDsl
     class Builder(private val option: PresentationOption) {
@@ -77,14 +77,15 @@ data class CoverSpec(
             location = value
         }
 
-        fun build(): CoverSpec = CoverSpec(
-            title = title,
-            presenterName = name,
-            position = position,
-            date = date,
-            event = event,
-            location = location,
-        )
+        fun build(): CoverSpec =
+            CoverSpec(
+                title = title,
+                presenterName = name,
+                position = position,
+                date = date,
+                event = event,
+                location = location,
+            )
     }
 }
 
@@ -141,13 +142,14 @@ data class SlideSpec(
             caption = text
         }
 
-        fun build(): SlideSpec = SlideSpec(
-            title = title,
-            textBox = textBox,
-            imagePath = imagePath,
-            code = code,
-            caption = caption,
-        )
+        fun build(): SlideSpec =
+            SlideSpec(
+                title = title,
+                textBox = textBox,
+                imagePath = imagePath,
+                code = code,
+                caption = caption,
+            )
     }
 }
 
@@ -169,16 +171,19 @@ data class TextBoxSpec(
         private val paragraphs: MutableList<Paragraph> = mutableListOf()
 
         fun i(text: String, block: Builder.() -> Unit = {}) = item(text, block)
+
         fun item(text: String, block: Builder.() -> Unit = {}) {
             paragraphs += Paragraph.Item(text, nested(block))
         }
 
         fun s(text: String, block: Builder.() -> Unit = {}) = sentence(text, block)
+
         fun sentence(text: String, block: Builder.() -> Unit = {}) {
             paragraphs += Paragraph.Sentence(text, nested(block))
         }
 
         fun n(text: String, block: Builder.() -> Unit = {}) = numbering(text, block)
+
         fun numbering(text: String, block: Builder.() -> Unit = {}) {
             paragraphs += Paragraph.Numbering(text, nested(block))
         }
@@ -190,11 +195,12 @@ data class TextBoxSpec(
         private fun nested(block: Builder.() -> Unit): List<Paragraph> =
             Builder(horizontalPosition, verticalPosition).apply(block).build().paragraphs
 
-        fun build(): TextBoxSpec = TextBoxSpec(
-            horizontalPosition = horizontalPosition,
-            verticalPosition = verticalPosition,
-            paragraphs = paragraphs.toList(),
-        )
+        fun build(): TextBoxSpec =
+            TextBoxSpec(
+                horizontalPosition = horizontalPosition,
+                verticalPosition = verticalPosition,
+                paragraphs = paragraphs.toList(),
+            )
     }
 }
 

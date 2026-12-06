@@ -1,7 +1,6 @@
 package io.github.t45k.slidekt.engine.component
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -37,46 +36,52 @@ import io.github.t45k.slidekt.util.textColor
  * cover and `index - 1` indexes into [PresentationSpec.slides].
  */
 @Composable
-fun PresenterView(presentation: PresentationSpec, currentIndex: Int) = context(presentation.option) {
-    val hasCover = presentation.cover != null
-    val totalPages = (if (hasCover) 1 else 0) + presentation.slides.size
-    val currentPage = if (hasCover) currentIndex + 1 else currentIndex
-    val caption = if (currentIndex == 0) null else presentation.slides[currentIndex - 1].caption
+fun PresenterView(presentation: PresentationSpec, currentIndex: Int) =
+    context(presentation.option) {
+        val hasCover = presentation.cover != null
+        val totalPages = (if (hasCover) 1 else 0) + presentation.slides.size
+        val currentPage = if (hasCover) currentIndex + 1 else currentIndex
+        val caption = if (currentIndex == 0) null else presentation.slides[currentIndex - 1].caption
 
-    Column(
-        Modifier.fillMaxSize().background(bgColor()).padding(16.dp),
-    ) {
-        Row(Modifier.fillMaxWidth().weight(0.5f)) {
-            SlidePreview(presentation, currentIndex, "現在", Modifier.weight(1f).fillMaxHeight())
-            Spacer(Modifier.width(16.dp))
-            if (currentIndex < presentation.slides.size) {
-                SlidePreview(presentation, currentIndex + 1, "次", Modifier.weight(1f).fillMaxHeight())
-            } else {
-                NextPlaceholder(Modifier.weight(1f).fillMaxHeight())
-            }
-        }
-
-        Spacer(Modifier.fillMaxWidth().padding(8.dp))
-
-        Box(
-            Modifier.fillMaxWidth().weight(0.5f).verticalScroll(rememberScrollState()),
+        Column(
+            Modifier.fillMaxSize().background(bgColor()).padding(16.dp),
         ) {
+            Row(Modifier.fillMaxWidth().weight(0.5f)) {
+                SlidePreview(presentation, currentIndex, "現在", Modifier.weight(1f).fillMaxHeight())
+                Spacer(Modifier.width(16.dp))
+                if (currentIndex < presentation.slides.size) {
+                    SlidePreview(
+                        presentation,
+                        currentIndex + 1,
+                        "次",
+                        Modifier.weight(1f).fillMaxHeight(),
+                    )
+                } else {
+                    NextPlaceholder(Modifier.weight(1f).fillMaxHeight())
+                }
+            }
+
+            Spacer(Modifier.fillMaxWidth().padding(8.dp))
+
+            Box(
+                Modifier.fillMaxWidth().weight(0.5f).verticalScroll(rememberScrollState()),
+            ) {
+                Text(
+                    text = caption.orEmpty(),
+                    fontSize = 28.sp,
+                    color = textColor(),
+                )
+            }
+
             Text(
-                text = caption.orEmpty(),
-                fontSize = 28.sp,
+                text = "$currentPage / $totalPages",
+                fontSize = 20.sp,
+                fontWeight = FontWeight.Bold,
                 color = textColor(),
+                modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
             )
         }
-
-        Text(
-            text = "$currentPage / $totalPages",
-            fontSize = 20.sp,
-            fontWeight = FontWeight.Bold,
-            color = textColor(),
-            modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
-        )
     }
-}
 
 @Composable
 context(option: PresentationOption)
@@ -85,23 +90,35 @@ private fun SlidePreview(
     index: Int,
     label: String,
     modifier: Modifier,
-) = Column(modifier) {
-    Text(text = label, fontSize = 16.sp, color = textColor(), modifier = Modifier.padding(bottom = 4.dp))
-    BoxWithConstraints(Modifier.fillMaxWidth().weight(1f)) {
-        val (_, slideHeight) = calcSlideSize(DpSize(maxWidth, maxHeight), option.aspectRatio)
-        val matchHeightConstraintsFirst = maxWidth / maxHeight > option.aspectRatio.ratio
-        SlideContent(presentation, index, slideHeight, matchHeightConstraintsFirst)
+) =
+    Column(modifier) {
+        Text(
+            text = label,
+            fontSize = 16.sp,
+            color = textColor(),
+            modifier = Modifier.padding(bottom = 4.dp),
+        )
+        BoxWithConstraints(Modifier.fillMaxWidth().weight(1f)) {
+            val (_, slideHeight) = calcSlideSize(DpSize(maxWidth, maxHeight), option.aspectRatio)
+            val matchHeightConstraintsFirst = maxWidth / maxHeight > option.aspectRatio.ratio
+            SlideContent(presentation, index, slideHeight, matchHeightConstraintsFirst)
+        }
     }
-}
 
 @Composable
 context(_: PresentationOption)
-private fun NextPlaceholder(modifier: Modifier) = Column(modifier) {
-    Text(text = "次", fontSize = 16.sp, color = textColor(), modifier = Modifier.padding(bottom = 4.dp))
-    Box(
-        Modifier.fillMaxSize(),
-        contentAlignment = Alignment.Center,
-    ) {
-        Text(text = "（最終スライド）", fontSize = 20.sp, color = textColor())
+private fun NextPlaceholder(modifier: Modifier) =
+    Column(modifier) {
+        Text(
+            text = "次",
+            fontSize = 16.sp,
+            color = textColor(),
+            modifier = Modifier.padding(bottom = 4.dp),
+        )
+        Box(
+            Modifier.fillMaxSize(),
+            contentAlignment = Alignment.Center,
+        ) {
+            Text(text = "（最終スライド）", fontSize = 20.sp, color = textColor())
+        }
     }
-}

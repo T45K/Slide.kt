@@ -8,4 +8,5 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.Dp
 
 @Composable
-fun TitleTextBoxSeparator(slideHeight: Dp) = Box(Modifier.fillMaxWidth().padding(vertical = slideHeight / 36))
+fun TitleTextBoxSeparator(slideHeight: Dp) =
+    Box(Modifier.fillMaxWidth().padding(vertical = slideHeight / 36))

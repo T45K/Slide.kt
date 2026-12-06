@@ -7,7 +7,6 @@ pluginManagement {
 }
 
 plugins {
-    // Settings plugins cannot use version-catalog aliases.
     id("org.gradle.toolchains.foojay-resolver-convention") version "1.0.0"
 }
 

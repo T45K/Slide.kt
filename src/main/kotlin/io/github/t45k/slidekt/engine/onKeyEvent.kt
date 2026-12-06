@@ -15,8 +15,7 @@ fun mergeKeyEvent(vararg onKeyEvents: OnKeyEvent): OnKeyEvent = { keyEvent ->
 }
 
 internal fun onKeyDown(block: (KeyEvent) -> Boolean): OnKeyEvent = {
-    if (it.type == KeyEventType.KeyDown) block(it)
-    else false
+    if (it.type == KeyEventType.KeyDown) block(it) else false
 }
 
 internal fun fullScreenEvent(
@@ -68,7 +67,9 @@ internal fun moveSlideEvent(
     hasCover: Boolean,
 ): OnKeyEvent = onKeyDown {
     when (it.key) {
-        Key.Enter, Key.DirectionRight, Key.DirectionDown -> {
+        Key.Enter,
+        Key.DirectionRight,
+        Key.DirectionDown -> {
             val index = currentIndex()
             if (index < slideCount) {
                 navigate(index + 1)
@@ -76,7 +77,8 @@ internal fun moveSlideEvent(
             true
         }
 
-        Key.DirectionLeft, Key.DirectionUp -> {
+        Key.DirectionLeft,
+        Key.DirectionUp -> {
             val startIndex = if (hasCover) 0 else 1
             if (currentIndex() > startIndex) {
                 navigateBack()

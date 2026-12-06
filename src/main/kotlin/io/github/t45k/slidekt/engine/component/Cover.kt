@@ -23,10 +23,11 @@ context(option: PresentationOption)
 fun Cover(cover: CoverSpec, slideHeight: Dp) {
     Box(
         Modifier.fillMaxWidth().fillMaxHeight(2 / 3f),
-        contentAlignment = when (cover.position) {
-            Horizontal.LEFT -> Alignment.CenterStart
-            Horizontal.CENTER -> Alignment.Center
-        },
+        contentAlignment =
+            when (cover.position) {
+                Horizontal.LEFT -> Alignment.CenterStart
+                Horizontal.CENTER -> Alignment.Center
+            },
     ) {
         Text(
             text = cover.title,
@@ -38,10 +39,11 @@ fun Cover(cover: CoverSpec, slideHeight: Dp) {
 
     Box(
         Modifier.fillMaxSize(),
-        contentAlignment = when (cover.position) {
-            Horizontal.LEFT -> Alignment.CenterStart
-            Horizontal.CENTER -> Alignment.Center
-        },
+        contentAlignment =
+            when (cover.position) {
+                Horizontal.LEFT -> Alignment.CenterStart
+                Horizontal.CENTER -> Alignment.Center
+            },
     ) {
         Column {
             cover.event?.let { event ->

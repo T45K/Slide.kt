@@ -45,32 +45,35 @@ private fun ApplicationScope.PresentationApp(presentation: PresentationSpec) {
 
     // Shared between every window so that advancing the slide from any of them stays in sync:
     // they all mutate the same [backStack] and recompose together.
-    val moveEvent = moveSlideEvent(
-        { backStack.last() },
-        { backStack.add(it) },
-        { backStack.removeLastOrNull() },
-        presentation.slides.size,
-        hasCover = presentation.cover != null,
-    )
+    val moveEvent =
+        moveSlideEvent(
+            { backStack.last() },
+            { backStack.add(it) },
+            { backStack.removeLastOrNull() },
+            presentation.slides.size,
+            hasCover = presentation.cover != null,
+        )
 
     Window(
         onCloseRequest = ::exitApplication,
         state = windowState,
         title = "Slide.kt",
-        onKeyEvent = mergeKeyEvent(
-            fullScreenEvent(
-                { windowState.placement == WindowPlacement.Fullscreen },
-                { windowState.placement = WindowPlacement.Fullscreen },
-                { windowState.placement = WindowPlacement.Floating },
+        onKeyEvent =
+            mergeKeyEvent(
+                fullScreenEvent(
+                    { windowState.placement == WindowPlacement.Fullscreen },
+                    { windowState.placement = WindowPlacement.Fullscreen },
+                    { windowState.placement = WindowPlacement.Floating },
+                ),
+                moveEvent,
+                exportPdfEvent { presentation.exportToPdf() },
             ),
-            moveEvent,
-            exportPdfEvent { presentation.exportToPdf() },
-        ),
     ) {
-        val (_, currentSlideHeight) = calcSlideSize(
-            windowState.size,
-            presentation.option.aspectRatio,
-        )
+        val (_, currentSlideHeight) =
+            calcSlideSize(
+                windowState.size,
+                presentation.option.aspectRatio,
+            )
         val matchHeightConstraintsFirst =
             windowState.size.width / windowState.size.height > presentation.option.aspectRatio.ratio
 
@@ -92,14 +95,15 @@ private fun ApplicationScope.PresentationApp(presentation: PresentationSpec) {
             onCloseRequest = ::exitApplication,
             state = captionWindowState,
             title = "Slide.kt - Presenter",
-            onKeyEvent = mergeKeyEvent(
-                fullScreenEvent(
-                    { captionWindowState.placement == WindowPlacement.Fullscreen },
-                    { captionWindowState.placement = WindowPlacement.Fullscreen },
-                    { captionWindowState.placement = WindowPlacement.Floating },
+            onKeyEvent =
+                mergeKeyEvent(
+                    fullScreenEvent(
+                        { captionWindowState.placement == WindowPlacement.Fullscreen },
+                        { captionWindowState.placement = WindowPlacement.Fullscreen },
+                        { captionWindowState.placement = WindowPlacement.Floating },
+                    ),
+                    moveEvent,
                 ),
-                moveEvent,
-            ),
         ) {
             PresenterView(presentation, backStack.last())
         }

@@ -48,23 +48,24 @@ fun SourceCode(value: String) = Box {
 
 @Composable
 context(slideHeight: Dp)
-fun LineNumbers(linesOfCode: Int) = Text(
-    text = (1..linesOfCode).joinToString("\n"),
-    fontFamily = FontFamily.Monospace,
-    fontSize = (slideHeight / 24).sp(),
-    color = Color.DarkGray,
-    modifier = Modifier.background(INTELLIJ_EDITOR_BACKGROUND.toColor()).padding(end = slideHeight / 24),
-    textAlign = TextAlign.Right,
-)
+fun LineNumbers(linesOfCode: Int) =
+    Text(
+        text = (1..linesOfCode).joinToString("\n"),
+        fontFamily = FontFamily.Monospace,
+        fontSize = (slideHeight / 24).sp(),
+        color = Color.DarkGray,
+        modifier =
+            Modifier.background(INTELLIJ_EDITOR_BACKGROUND.toColor())
+                .padding(end = slideHeight / 24),
+        textAlign = TextAlign.Right,
+    )
 
-private val highlightBuilder = Highlights.Builder()
-    .language(SyntaxLanguage.KOTLIN)
-    .theme(SyntaxThemes.default(true))
+private val highlightBuilder =
+    Highlights.Builder().language(SyntaxLanguage.KOTLIN).theme(SyntaxThemes.default(true))
 
 fun highlightCode(code: String): AnnotatedString {
-    val highlights = highlightBuilder.code(code).build()
-        .getHighlights()
-        .sortedBy { it.location.start }
+    val highlights =
+        highlightBuilder.code(code).build().getHighlights().sortedBy { it.location.start }
 
     return buildAnnotatedString {
         code.forEachIndexed { index, c ->
@@ -78,10 +79,11 @@ fun highlightCode(code: String): AnnotatedString {
 
             if (highlightInfoIndex >= 0) {
                 val highlight = highlights[highlightInfoIndex]
-                val style = when (highlight) {
-                    is BoldHighlight -> SpanStyle(fontWeight = FontWeight.Bold)
-                    is ColorHighlight -> SpanStyle(color = highlight.rgb.toColor())
-                }
+                val style =
+                    when (highlight) {
+                        is BoldHighlight -> SpanStyle(fontWeight = FontWeight.Bold)
+                        is ColorHighlight -> SpanStyle(color = highlight.rgb.toColor())
+                    }
 
                 withStyle(style = style) {
                     append(c)
@@ -95,8 +97,9 @@ fun highlightCode(code: String): AnnotatedString {
 
 private fun Int.toColor(): Color = toHexString().substring(2).toColor()
 
-private fun String.toColor(): Color = Color(
-    red = substring(0..1).hexToInt(),
-    green = substring(2..3).hexToInt(),
-    blue = substring(4..5).hexToInt(),
-)
+private fun String.toColor(): Color =
+    Color(
+        red = substring(0..1).hexToInt(),
+        green = substring(2..3).hexToInt(),
+        blue = substring(4..5).hexToInt(),
+    )

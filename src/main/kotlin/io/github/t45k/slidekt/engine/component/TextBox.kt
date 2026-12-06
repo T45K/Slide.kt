@@ -25,27 +25,31 @@ import io.github.t45k.slidekt.util.textColor
 
 @Composable
 context(option: PresentationOption)
-fun TextBox(textBox: TextBoxSpec, slideHeight: Dp) = Column(
-    modifier = Modifier.fillMaxSize(),
-    verticalArrangement = when (textBox.verticalPosition) {
-        Vertical.TOP -> Arrangement.Top
-        Vertical.CENTER -> Arrangement.Center
-    },
-    horizontalAlignment = when (textBox.horizontalPosition) {
-        Horizontal.LEFT -> Alignment.Start
-        Horizontal.CENTER -> Alignment.CenterHorizontally
-    },
-) {
-    context(slideHeight) {
-        val textAlign = when (textBox.horizontalPosition) {
-            Horizontal.LEFT -> TextAlign.Start
-            Horizontal.CENTER -> TextAlign.Center
-        }
-        context(textAlign) {
-            handleParagraphs(textBox.paragraphs)
+fun TextBox(textBox: TextBoxSpec, slideHeight: Dp) =
+    Column(
+        modifier = Modifier.fillMaxSize(),
+        verticalArrangement =
+            when (textBox.verticalPosition) {
+                Vertical.TOP -> Arrangement.Top
+                Vertical.CENTER -> Arrangement.Center
+            },
+        horizontalAlignment =
+            when (textBox.horizontalPosition) {
+                Horizontal.LEFT -> Alignment.Start
+                Horizontal.CENTER -> Alignment.CenterHorizontally
+            },
+    ) {
+        context(slideHeight) {
+            val textAlign =
+                when (textBox.horizontalPosition) {
+                    Horizontal.LEFT -> TextAlign.Start
+                    Horizontal.CENTER -> TextAlign.Center
+                }
+            context(textAlign) {
+                handleParagraphs(textBox.paragraphs)
+            }
         }
     }
-}
 
 @Composable
 context(option: PresentationOption, slideHeight: Dp, textAlign: TextAlign)
@@ -64,13 +68,15 @@ private fun ColumnScope.handleParagraphs(paragraphs: List<Paragraph>, indent: In
 
 @Composable
 context(option: PresentationOption, slideHeight: Dp, textAlign: TextAlign)
-fun ParagraphText(text: String, indent: Int) = Text(
-    text = DecoratedText(text),
-    fontSize = (slideHeight / 12 - slideHeight / 96 * indent).sp(),
-    color = textColor(),
-    modifier = Modifier.fillMaxWidth(),
-    textAlign = textAlign,
-    style = TextStyle.Default.copy(
-        textIndent = TextIndent((slideHeight / 12 * indent).sp()),
-    ),
-)
+fun ParagraphText(text: String, indent: Int) =
+    Text(
+        text = DecoratedText(text),
+        fontSize = (slideHeight / 12 - slideHeight / 96 * indent).sp(),
+        color = textColor(),
+        modifier = Modifier.fillMaxWidth(),
+        textAlign = textAlign,
+        style =
+            TextStyle.Default.copy(
+                textIndent = TextIndent((slideHeight / 12 * indent).sp()),
+            ),
+    )

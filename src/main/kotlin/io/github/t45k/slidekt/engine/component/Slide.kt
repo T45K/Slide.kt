@@ -36,23 +36,25 @@ context(option: PresentationOption)
 private fun SlideMargin(
     matchHeightConstraintsFirst: Boolean,
     content: @Composable ColumnScope.() -> Unit,
-) = Column(
-    Modifier.fillMaxSize()
-        .aspectRatio(
-            option.aspectRatio.ratio,
-            matchHeightConstraintsFirst,
-        )
-        .background(bgColor()),
-    horizontalAlignment = Alignment.CenterHorizontally,
-    verticalArrangement = Arrangement.Center,
-    content = content,
-)
+) =
+    Column(
+        Modifier.fillMaxSize()
+            .aspectRatio(
+                option.aspectRatio.ratio,
+                matchHeightConstraintsFirst,
+            )
+            .background(bgColor()),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center,
+        content = content,
+    )
 
 @Composable
 context(_: PresentationOption)
 private fun SlideContent(
     content: @Composable ColumnScope.() -> Unit,
-) = Column(
-    Modifier.fillMaxSize(90 / 100F),
-    content = content,
-)
+) =
+    Column(
+        Modifier.fillMaxSize(90 / 100F),
+        content = content,
+    )

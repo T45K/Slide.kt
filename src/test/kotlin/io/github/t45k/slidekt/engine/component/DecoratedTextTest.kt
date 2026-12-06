@@ -19,17 +19,17 @@ class DecoratedTextTest {
                         CompoundText(
                             SimpleText("bc"),
                             BoldText(SimpleText("d")),
-                        )
+                        ),
                     ),
                     CompoundText(
                         SimpleText("e"),
                         BoldText(
-                            SimpleText("f")
+                            SimpleText("f"),
                         ),
                     ),
                 ),
             ),
-            parseDecoration("a<bold>bc<bold>d</bold></bold>e<bold>f</bold>")
+            parseDecoration("a<bold>bc<bold>d</bold></bold>e<bold>f</bold>"),
         )
 
         assertEquals(
@@ -48,7 +48,17 @@ class DecoratedTextTest {
     fun testFindMatchingEndTag() {
         assertEquals(6, findMatchingEndTagIndex("<bold></bold>", BoldBeginTag, BoldEndTag))
         assertEquals(9, findMatchingEndTagIndex("<bold>abc</bold>", BoldBeginTag, BoldEndTag))
-        assertEquals(6, findMatchingEndTagIndex("<bold></bold><bold></bold><bold></bold>", BoldBeginTag, BoldEndTag))
-        assertEquals(22, findMatchingEndTagIndex("<bold>a<bold>b</bold>c</bold>", BoldBeginTag, BoldEndTag))
+        assertEquals(
+            6,
+            findMatchingEndTagIndex(
+                "<bold></bold><bold></bold><bold></bold>",
+                BoldBeginTag,
+                BoldEndTag,
+            ),
+        )
+        assertEquals(
+            22,
+            findMatchingEndTagIndex("<bold>a<bold>b</bold>c</bold>", BoldBeginTag, BoldEndTag),
+        )
     }
 }

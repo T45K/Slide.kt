@@ -6,22 +6,22 @@ import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import io.github.t45k.slidekt.api.PresentationOption
 import io.github.t45k.slidekt.api.PresentationSpec
+import java.nio.file.Path
+import kotlin.io.path.Path
+import kotlin.io.path.outputStream
 import org.apache.pdfbox.pdmodel.PDDocument
 import org.apache.pdfbox.pdmodel.PDPage
 import org.apache.pdfbox.pdmodel.PDPageContentStream
 import org.apache.pdfbox.pdmodel.common.PDRectangle
 import org.apache.pdfbox.pdmodel.graphics.image.PDImageXObject
 import org.jetbrains.skia.EncodedImageFormat
-import java.nio.file.Path
-import kotlin.io.path.Path
-import kotlin.io.path.outputStream
 
 /** Height (in pixels) of every rendered slide. The width is derived from the aspect ratio. */
 private const val SLIDE_HEIGHT_PX: Int = 1080
 
 /**
- * Builds the [PresentationSpec] described by [dsl] and writes it to [output] as a PDF file
- * without opening any window. Convenient for generating slides in a headless environment.
+ * Builds the [PresentationSpec] described by [dsl] and writes it to [output] as a PDF file without
+ * opening any window. Convenient for generating slides in a headless environment.
  */
 fun presentationPdf(
     output: Path = Path("slide.pdf"),
@@ -61,15 +61,17 @@ fun PresentationSpec.exportToPdf(output: Path = Path("slide.pdf")) {
 }
 
 /**
- * Renders a single page of this presentation off-screen into a PNG byte array, mirroring the
- * sizing logic used by the on-screen presentation so that the exported page looks identical.
+ * Renders a single page of this presentation off-screen into a PNG byte array, mirroring the sizing
+ * logic used by the on-screen presentation so that the exported page looks identical.
  */
 private fun PresentationSpec.renderSlideToPng(index: Int, width: Int, height: Int): ByteArray {
-    val image = renderComposeScene(width = width, height = height, density = Density(1f)) {
-        val (_, slideHeight) = calcSlideSize(DpSize(width.dp, height.dp), option.aspectRatio)
-        val matchHeightConstraintsFirst = width.toFloat() / height.toFloat() > option.aspectRatio.ratio
-        SlideContent(this@renderSlideToPng, index, slideHeight, matchHeightConstraintsFirst)
-    }
+    val image =
+        renderComposeScene(width = width, height = height, density = Density(1f)) {
+            val (_, slideHeight) = calcSlideSize(DpSize(width.dp, height.dp), option.aspectRatio)
+            val matchHeightConstraintsFirst =
+                width.toFloat() / height.toFloat() > option.aspectRatio.ratio
+            SlideContent(this@renderSlideToPng, index, slideHeight, matchHeightConstraintsFirst)
+        }
     return image.encodeToData(EncodedImageFormat.PNG)?.bytes
         ?: error("Failed to encode slide #$index into PNG")
 }
