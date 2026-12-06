@@ -1,0 +1,52 @@
+version: 2
+updates:
+  - package-ecosystem: "gradle"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "saturday"
+      time: "09:00"
+      timezone: "Asia/Tokyo"
+    open-pull-requests-limit: 5
+    labels:
+      - "dependencies"
+      - "gradle"
+    groups:
+      kotlin:
+        patterns:
+          - "org.jetbrains.kotlin*"
+        update-types:
+          - "minor"
+          - "patch"
+      compose:
+        patterns:
+          - "org.jetbrains.compose*"
+        update-types:
+          - "minor"
+          - "patch"
+      navigation3:
+        patterns:
+          - "org.jetbrains.androidx.navigation3*"
+        update-types:
+          - "minor"
+          - "patch"
+      application-libraries:
+        patterns:
+          - "dev.snipme*"
+          - "org.apache.pdfbox*"
+        update-types:
+          - "minor"
+          - "patch"
+
+  # GitHub Actions workflow dependencies
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "saturday"
+      time: "09:30"
+      timezone: "Asia/Tokyo"
+    open-pull-requests-limit: 5
+    labels:
+      - "dependencies"
+      - "github-actions"

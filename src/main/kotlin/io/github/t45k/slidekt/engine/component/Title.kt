@@ -16,17 +16,19 @@ import io.github.t45k.slidekt.util.textColor
 
 @Composable
 context(option: PresentationOption)
-fun Title(title: TitleSpec, slideHeight: Dp) = Box(
-    Modifier.fillMaxWidth(),
-    contentAlignment = when (title.position) {
-        Horizontal.LEFT -> Alignment.CenterStart
-        Horizontal.CENTER -> Alignment.Center
-    },
-) {
-    Text(
-        text = title.text,
-        fontSize = (slideHeight / 8).sp(),
-        fontWeight = FontWeight.Bold,
-        color = textColor(),
-    )
-}
+fun Title(title: TitleSpec, slideHeight: Dp) =
+    Box(
+        Modifier.fillMaxWidth(),
+        contentAlignment =
+            when (title.position) {
+                Horizontal.LEFT -> Alignment.CenterStart
+                Horizontal.CENTER -> Alignment.Center
+            },
+    ) {
+        Text(
+            text = title.text,
+            fontSize = (slideHeight / 8).sp(),
+            fontWeight = FontWeight.Bold,
+            color = textColor(),
+        )
+    }

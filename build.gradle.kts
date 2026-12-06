@@ -1,13 +1,17 @@
 import org.jetbrains.compose.desktop.application.dsl.TargetFormat
+import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
 
 plugins {
-    kotlin("jvm")
-    kotlin("plugin.compose")
-    id("org.jetbrains.compose")
-    id("org.jetbrains.compose.hot-reload") version "1.2.0-alpha02"
+    alias(libs.plugins.kotlin.jvm)
+    alias(libs.plugins.kotlin.compose)
+    alias(libs.plugins.kotlin.power.assert)
+    alias(libs.plugins.compose.multiplatform)
+    alias(libs.plugins.compose.hot.reload)
+    alias(libs.plugins.ktfmt.gradle)
 }
 
 group = "io.github.t45k"
+
 version = "1.0-SNAPSHOT"
 
 sourceSets.main {
@@ -22,19 +26,27 @@ kotlin {
     }
 }
 
+@OptIn(ExperimentalKotlinGradlePluginApi::class)
+powerAssert {
+    functions = listOf("kotlin.assert")
+}
+
 repositories {
     mavenCentral()
-    maven("https://maven.pkg.jetbrains.space/public/p/compose/dev")
     google()
 }
 
 dependencies {
     implementation(compose.desktop.currentOs)
-    implementation("org.jetbrains.androidx.navigation3:navigation3-ui:1.1.1")
+    implementation(libs.navigation3.ui)
 
-    implementation("dev.snipme:highlights:1.1.0")
-    implementation("org.apache.pdfbox:pdfbox:2.0.32")
-    testImplementation(kotlin("test"))
+    implementation(libs.highlights)
+    implementation(libs.pdfbox)
+    testImplementation(libs.kotlin.test)
+}
+
+ktfmt {
+    kotlinLangStyle()
 }
 
 compose.desktop {
