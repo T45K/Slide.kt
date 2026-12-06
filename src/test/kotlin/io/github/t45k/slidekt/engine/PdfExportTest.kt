@@ -7,7 +7,6 @@ import kotlin.io.path.createTempFile
 import kotlin.io.path.deleteIfExists
 import kotlin.io.path.fileSize
 import kotlin.test.Test
-import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 import org.apache.pdfbox.Loader
 import org.apache.pdfbox.rendering.PDFRenderer
@@ -41,7 +40,7 @@ class PdfExportTest {
             assertTrue(output.fileSize() > 0, "The generated PDF should not be empty")
             Loader.loadPDF(output.toFile()).use { document ->
                 // 1 cover + 2 slides
-                assertEquals(3, document.numberOfPages)
+                assert(document.numberOfPages == 3)
                 val mediaBox = document.getPage(0).mediaBox
                 assertTrue(
                     mediaBox.width > mediaBox.height,
@@ -102,7 +101,7 @@ class PdfExportTest {
             presentation.exportToPdf(output)
 
             Loader.loadPDF(output.toFile()).use { document ->
-                assertEquals(1, document.numberOfPages)
+                assert(document.numberOfPages == 1)
             }
         } finally {
             output.deleteIfExists()
