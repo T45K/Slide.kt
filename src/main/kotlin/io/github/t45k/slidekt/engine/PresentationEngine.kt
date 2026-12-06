@@ -120,22 +120,22 @@ internal fun SlideContent(
     slideHeight: Dp,
     matchHeightConstraintsFirst: Boolean,
 ) {
-    with(presentation.option) {
+    context(presentation.option) {
         Slide(matchHeightConstraintsFirst) {
             if (index == 0) {
                 presentation.cover?.let { cover -> Cover(cover, slideHeight) }
             } else {
-                val slide = presentation.slides[index - 1]
+                (val title, val textBox, val imagePath, val code) = presentation.slides[index - 1]
 
-                slide.title?.let { title -> Title(title, slideHeight) }
+                title?.let { title -> Title(title, slideHeight) }
 
-                if (slide.title != null && (slide.textBox != null || slide.imagePath != null || slide.code != null)) {
+                if (title != null && (textBox != null || imagePath != null || code != null)) {
                     TitleTextBoxSeparator(slideHeight)
                 }
 
-                slide.textBox?.let { textBox -> TextBox(textBox, slideHeight) }
+                textBox?.let { textBox -> TextBox(textBox, slideHeight) }
 
-                slide.imagePath?.let {
+                imagePath?.let {
                     Image(
                         painterResource(it.toString()),
                         contentDescription = null,
@@ -143,8 +143,8 @@ internal fun SlideContent(
                     )
                 }
 
-                with(slideHeight) {
-                    slide.code?.let {
+                context(slideHeight) {
+                    code?.let {
                         SourceCode(it)
                     }
                 }

@@ -37,7 +37,7 @@ import io.github.t45k.slidekt.util.textColor
  * cover and `index - 1` indexes into [PresentationSpec.slides].
  */
 @Composable
-fun PresenterView(presentation: PresentationSpec, currentIndex: Int) = with(presentation.option) {
+fun PresenterView(presentation: PresentationSpec, currentIndex: Int) = context(presentation.option) {
     val hasCover = presentation.cover != null
     val totalPages = (if (hasCover) 1 else 0) + presentation.slides.size
     val currentPage = if (hasCover) currentIndex + 1 else currentIndex

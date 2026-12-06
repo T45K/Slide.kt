@@ -36,12 +36,12 @@ fun TextBox(textBox: TextBoxSpec, slideHeight: Dp) = Column(
         Horizontal.CENTER -> Alignment.CenterHorizontally
     },
 ) {
-    with(slideHeight) {
+    context(slideHeight) {
         val textAlign = when (textBox.horizontalPosition) {
             Horizontal.LEFT -> TextAlign.Start
             Horizontal.CENTER -> TextAlign.Center
         }
-        with(textAlign) {
+        context(textAlign) {
             handleParagraphs(textBox.paragraphs)
         }
     }
