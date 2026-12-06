@@ -36,12 +36,12 @@ sealed interface DecorationTag {
     val pair: DecorationTag
 
     data object BoldBeginTag : DecorationTag {
-        override val text: String = "<bold>"
+        override val text: String = "<b>"
         override val pair: DecorationTag = BoldEndTag
     }
 
     data object BoldEndTag : DecorationTag {
-        override val text: String = "</bold>"
+        override val text: String = "</b>"
         override val pair: DecorationTag = BoldBeginTag
     }
 
