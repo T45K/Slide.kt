@@ -1,9 +1,11 @@
 package io.github.t45k.slidekt.engine.component
 
 import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.LinkAnnotation
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.withLink
 import androidx.compose.ui.text.withStyle
 import io.github.t45k.slidekt.api.Color
 import io.github.t45k.slidekt.engine.component.DecoratedText.BoldText
@@ -14,6 +16,8 @@ import io.github.t45k.slidekt.engine.component.DecorationTag.BoldBeginTag
 import io.github.t45k.slidekt.engine.component.DecorationTag.BoldEndTag
 import io.github.t45k.slidekt.engine.component.DecorationTag.ColorBeginTag
 import io.github.t45k.slidekt.engine.component.DecorationTag.ColorEndTag
+import io.github.t45k.slidekt.engine.component.DecorationTag.LinkBeginTag
+import io.github.t45k.slidekt.engine.component.DecorationTag.LinkEndTag
 import io.github.t45k.slidekt.util.indicesOf
 import androidx.compose.ui.graphics.Color as ComposeColor
 
@@ -26,6 +30,7 @@ sealed interface DecoratedText {
     data class SimpleText(val text: String) : DecoratedText
     data class BoldText(val text: DecoratedText) : DecoratedText
     data class ColorText(val text: DecoratedText, val color: ComposeColor) : DecoratedText
+    data class LinkText(val text: DecoratedText, val link: String) : DecoratedText
     data class CompoundText(val texts: List<DecoratedText>) : DecoratedText {
         constructor(vararg texts: DecoratedText) : this(texts.toList())
     }
@@ -47,10 +52,10 @@ sealed interface DecorationTag {
 
     data class ColorBeginTag(val color: Color) : DecorationTag {
         override val text: String = "<color $color>"
-        override val pair: DecorationTag by lazy { ColorEndTag(color) } // to avoid infinite loop1
+        override val pair = ColorEndTag
 
         companion object {
-            private val REGEX = "<color (.{6})>".toRegex()
+            private val REGEX = "<color ([0-9a-f]{6})>".toRegex()
 
             fun findAllFrom(text: String): List<ColorBeginTag> =
                 REGEX.findAll(text)
@@ -60,9 +65,31 @@ sealed interface DecorationTag {
         }
     }
 
-    data class ColorEndTag(val color: Color) : DecorationTag {
-        override val text: String = "</color $color>"
-        override val pair: DecorationTag by lazy { ColorBeginTag(color) }
+    data object ColorEndTag : DecorationTag {
+        override val text: String = "</color>"
+        override val pair: DecorationTag
+            get() = throw UnsupportedOperationException("End tag does not have a begin tag")
+    }
+
+    data class LinkBeginTag(val link: String) : DecorationTag {
+        override val text: String = "<a href=\"$link\">"
+        override val pair = LinkEndTag
+
+        companion object {
+            private val REGEX = """<a href="([^"]*)">""".toRegex()
+
+            fun findAllFrom(text: String): List<LinkBeginTag> =
+                REGEX.findAll(text)
+                    .map { LinkBeginTag(it.groupValues[1]) }
+                    .distinct()
+                    .toList()
+        }
+    }
+
+    data object LinkEndTag : DecorationTag {
+        override val text: String = "</a>"
+        override val pair: DecorationTag
+            get() = throw UnsupportedOperationException("End tag does not have a begin tag")
     }
 }
 
@@ -71,6 +98,10 @@ fun AnnotatedString.Builder.appendDecoratedTexts(text: DecoratedText) {
         is SimpleText -> append(text.text)
         is BoldText -> withStyle(SpanStyle(fontWeight = FontWeight.Bold)) { appendDecoratedTexts(text.text) }
         is ColorText -> withStyle(SpanStyle(color = text.color)) { appendDecoratedTexts(text.text) }
+        is DecoratedText.LinkText -> withLink(LinkAnnotation.Url(text.link)) {
+            appendDecoratedTexts(text.text)
+        }
+
         is CompoundText -> text.texts.forEach { appendDecoratedTexts(it) }
     }
 }
@@ -85,7 +116,7 @@ fun parseDecoration(text: String): DecoratedText {
         return SimpleText(text)
     }
 
-    val (decorationTag, index) = decorationTagAndIndex
+    val [decorationTag, index] = decorationTagAndIndex
 
     val textStartsWithTag = index == 0
     if (!textStartsWithTag) {
@@ -100,7 +131,12 @@ fun parseDecoration(text: String): DecoratedText {
             decorationTag.color.toComposeColor(),
         )
 
-        is BoldEndTag, is ColorEndTag -> throw IllegalArgumentException("Begin tag should be specified here")
+        is LinkBeginTag -> DecoratedText.LinkText(
+            parseDecoration(text.substring(decorationTag.text.length, endTagIndex)),
+            decorationTag.link,
+        )
+
+        is BoldEndTag, is ColorEndTag, is LinkEndTag -> throw IllegalArgumentException("Begin tag should be specified here")
     }
 
     val restText = text.substring(endTagIndex + decorationTag.pair.text.length)
@@ -109,11 +145,16 @@ fun parseDecoration(text: String): DecoratedText {
 
 internal fun findFirstBeginTagAndIndex(text: String): Pair<DecorationTag, Int>? {
     val allColorBeginTags = ColorBeginTag.findAllFrom(text)
+    val allLinkBeginTags = LinkBeginTag.findAllFrom(text)
 
-    return (allColorBeginTags + BoldBeginTag)
+    return buildList {
+        addAll(allColorBeginTags)
+        addAll(allLinkBeginTags)
+        add(BoldBeginTag)
+    }
         .map { it to text.indexOf(it.text) }
-        .filter { (_, index) -> index != -1 }
-        .minByOrNull { (_, index) -> index }
+        .filter { [_, index] -> index != -1 }
+        .minByOrNull { [_, index] -> index }
 }
 
 internal fun findMatchingEndTagIndex(text: String, beginTag: DecorationTag, endTag: DecorationTag): Int {

@@ -183,9 +183,11 @@ data class TextBoxSpec(
             paragraphs += Paragraph.Numbering(text, nested(block))
         }
 
-        fun bold(text: String): String = "<bold>$text</bold>"
+        fun bold(text: String): String = "<b>$text</b>"
 
-        fun color(text: String, color: Color): String = "<color $color>$text</color $color>"
+        fun color(text: String, color: Color): String = "<color $color>$text</color>"
+        
+        fun link(text: String, url: String): String = "<a href=\"$url\">$text</a>"
 
         private fun nested(block: Builder.() -> Unit): List<Paragraph> =
             Builder(horizontalPosition, verticalPosition).apply(block).build().paragraphs

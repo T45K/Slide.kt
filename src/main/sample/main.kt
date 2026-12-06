@@ -53,9 +53,10 @@ fun main() = presentation({ PresentationOption(darkMode = true) }) {
         title("Decoration")
         textBox {
             sentence("This is ${bold("bold")}. you know say?")
-            sentence("This is ${color("color", Color.RED)}. beautiful")
+            sentence("This is ${color("color", Color.RED)}. beautiful ${color("color", Color.RED)}")
             sentence("${bold(color("Both bold and color", Color.BLUE))} can be applied")
             sentence(color("${bold("Bold")} and not bold", Color.YELLOW))
+            sentence("${bold(link(color("My GitHub account link", Color.BLUE), "https://github.com/t45k"))} is here")
         }
     }
 
@@ -66,7 +67,7 @@ fun main() = presentation({ PresentationOption(darkMode = true) }) {
                 class Hoge {
                   fun hoge() = println("Hello world")
                 }
-            """.trimIndent()
+            """.trimIndent(),
         )
     }
 }
